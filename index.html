@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DayRate — Freelancer Timer & Invoice Calculator</title>
+  <meta name="description" content="Set your hourly or day rate, start a live timer, and watch your earnings accumulate in real time. Task tracking, daily targets, and exportable invoice summaries.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://dayrate.builtbycrew.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DayRate — Freelancer Timer & Invoice Calculator">
+  <meta property="og:description" content="Set your hourly or day rate, start a live timer, and watch your earnings accumulate in real time. Task tracking, daily targets, and exportable invoice summaries.">
+  <meta property="og:url" content="https://dayrate.builtbycrew.online/">
+  <meta property="og:site_name" content="BuiltByCrew">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DayRate — Freelancer Timer & Invoice Calculator">
+  <meta name="twitter:description" content="Set your hourly or day rate, start a live timer, and watch your earnings accumulate in real time.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23c9a84c' font-weight='bold'%3E%24%3C/text%3E%3C/svg%3E">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1e1e1e;
+      --surface3: #2a2a2a;
+      --gold: #c9a84c;
+      --gold-light: #e0c06a;
+      --gold-dim: #8a6e30;
+      --cream: #f5f5f0;
+      --muted: #888880;
+      --rule: #2a2a2a;
+    }
+
+    html, body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+
+    /* ── ENTRANCE ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes ruleExpand {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    @keyframes goldPulse {
+      0%, 100% { text-shadow: 0 0 0 transparent; }
+      50% { text-shadow: 0 0 20px rgba(201,168,76,0.3); }
+    }
+    @keyframes tickBounce {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes numberRoll {
+      from { opacity: 0.4; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ripple {
+      to { transform: scale(2.5); opacity: 0; }
+    }
+    @keyframes progressFill {
+      from { width: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* ── LAYOUT ── */
+    .app-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      animation: fadeIn 0.6s ease both;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 48px 0 32px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+    .header-rule {
+      height: 3px;
+      background: var(--gold);
+      margin-bottom: 20px;
+      transform-origin: left;
+      animation: ruleExpand 0.8s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+    }
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .logo {
+      font-family: 'Playfair Display', 'Georgia', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+    .logo span {
+      color: var(--gold);
+    }
+    .tagline {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .header-sub-rule {
+      height: 1px;
+      background: var(--rule);
+      margin-top: 18px;
+    }
+
+    /* ── RATE SETUP ── */
+    .section {
+      margin-top: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .section:nth-child(2) { animation-delay: 0.15s; }
+    .section:nth-child(3) { animation-delay: 0.25s; }
+    .section:nth-child(4) { animation-delay: 0.35s; }
+    .section:nth-child(5) { animation-delay: 0.45s; }
+
+    .section-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 560px) {
+      .rate-grid { grid-template-columns: 1fr 1fr; }
+      .rate-grid .rate-toggle-wrap { grid-column: span 2; }
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--cream);
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      padding: 12px 14px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      -moz-appearance: textfield;
+      appearance: textfield;
+      border-radius: 0;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+      background: var(--surface2);
+    }
+    input::placeholder, textarea::placeholder { color: var(--surface3); }
+    select option { background: var(--surface); color: var(--cream); }
+
+    .rate-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 46px;
+    }
+    .toggle-btn:first-child { border-right: none; }
+    .toggle-btn.active {
+      background: var(--gold);
+      color: var(--black);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .toggle-btn:not(.active):hover {
+      background: var(--surface2);
+      color: var(--cream);
+    }
+    .toggle-btn:active { transform: scale(0.97); }
+
+    /* ── CURRENCY & TARGET ROW ── */
+    .settings-row {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+      align-items: end;
+    }
+    @media (max-width: 560px) {
+      .settings-row { grid-template-columns: 1fr 1fr; }
+      .settings-row .field-wrap:first-child { grid-column: span 2; }
+    }
+
+    .currency-select {
+      width: 90px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--gold);
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      padding: 12px 10px;
+      cursor: pointer;
+    }
+
+    /* ── BIG TIMER DISPLAY ── */
+    .timer-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--gold);
+      padding: 28px 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .timer-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 39px,
+        rgba(201,168,76,0.03) 39px,
+        rgba(201,168,76,0.03) 40px
+      );
+      pointer-events: none;
+    }
+
+    .timer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .timer-row { grid-template-columns: 1fr; }
+    }
+
+    .elapsed-label {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .elapsed-time {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(38px, 7vw, 62px);
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .elapsed-time.ticking {
+      animation: tickBounce 1s ease infinite;
+    }
+
+    .earnings-col {
+      text-align: right;
+    }
+    .earnings-label {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .earnings-amount {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(32px, 6vw, 54px);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      line-height: 1;
+      animation: numberRoll 0.15s ease;
+    }
+    .earnings-amount.updated {
+      animation: numberRoll 0.15s ease;
+    }
+
+    /* ── TIMER CONTROLS ── */
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      padding: 13px 28px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.18s ease;
+      min-height: 46px;
+      min-width: 100px;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--black);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--gold-light); border-color: var(--gold-light); }
+    .btn-primary.running {
+      background: var(--black);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .btn-primary.running:hover { background: var(--surface2); }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--rule);
+      color: var(--muted);
+    }
+    .btn-secondary:hover { border-color: var(--muted); color: var(--cream); }
+
+    .btn-danger {
+      background: transparent;
+      border-color: #3a1a1a;
+      color: #885544;
+    }
+    .btn-danger:hover { border-color: #cc4444; color: #cc4444; }
+
+    /* ripple */
+    .btn .ripple-el {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.35);
+      width: 80px;
+      height: 80px;
+      margin-top: -40px;
+      margin-left: -40px;
+      animation: ripple 0.5s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-section {
+      margin-top: 20px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .progress-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .progress-value {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+    .progress-track {
+      height: 3px;
+      background: var(--rule);
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.4s ease;
+      position: relative;
+    }
+    .progress-fill.over {
+      background: #8aaa44;
+    }
+
+    /* ── TASK ENTRY ── */
+    .task-form {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 20px;
+    }
+    .task-form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 480px) {
+      .task-form-grid { grid-template-columns: 1fr; }
+    }
+    .task-form-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .task-form-inner { grid-template-columns: 1fr; }
+    }
+
+    .add-btn {
+      padding: 12px 20px;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: var(--black);
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      min-width: 46px;
+      transition: all 0.18s ease;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .add-btn:hover { background: var(--gold-light); }
+    .add-btn:active { transform: scale(0.94); }
+
+    /* ── TASK LIST ── */
+    .task-list {
+      margin-top: 2px;
+    }
+    .task-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid var(--rule);
+      border-top: none;
+      background: var(--surface);
+      transition: background 0.2s ease;
+      animation: fadeUp 0.3s ease both;
+    }
+    .task-item:hover { background: var(--surface2); }
+    .task-item:nth-child(even) { background: var(--black); }
+    .task-item:nth-child(even):hover { background: var(--surface2); }
+
+    .task-name {
+      font-family: 'Georgia', serif;
+      font-size: 14px;
+      color: var(--cream);
+    }
+    .task-client {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+    .task-earned {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: var(--gold);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .task-duration {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 2px;
+    }
+    .task-delete {
+      background: none;
+      border: none;
+      color: var(--surface3);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px 8px;
+      transition: color 0.2s ease;
+      min-width: 32px;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .task-delete:hover { color: #cc4444; }
+
+    .empty-tasks {
+      padding: 28px 16px;
+      text-align: center;
+      border: 1px solid var(--rule);
+      border-top: none;
+      background: var(--surface);
+    }
+    .empty-tasks p {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--surface3);
+      text-transform: uppercase;
+    }
+
+    /* ── TOTALS BAR ── */
+    .totals-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border: 1px solid var(--gold-dim);
+      background: var(--surface2);
+      margin-top: 0;
+    }
+    .total-cell {
+      padding: 16px 16px;
+      text-align: center;
+      border-right: 1px solid var(--rule);
+    }
+    .total-cell:last-child { border-right: none; }
+    .total-cell-label {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .total-cell-value {
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ── INVOICE EXPORT ── */
+    .export-section {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ── INVOICE PRINT MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--gold-dim);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.25s ease;
+    }
+    .modal-overlay.visible .modal {
+      transform: translateY(0);
+    }
+    .modal-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title {
+      font-family: 'Playfair Display', 'Georgia', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .modal-close {
+      background: none;
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .modal-close:hover { border-color: var(--muted); color: var(--cream); }
+
+    .invoice-preview {
+      padding: 28px;
+    }
+    .invoice-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .invoice-from {
+      font-family: 'Georgia', serif;
+    }
+    .invoice-from strong {
+      font-size: 18px;
+      color: var(--cream);
+      display: block;
+    }
+    .invoice-from span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .invoice-meta {
+      text-align: right;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .invoice-meta strong {
+      color: var(--gold);
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .invoice-rule {
+      height: 2px;
+      background: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+    .invoice-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 9px;
+    }
+    .invoice-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #1a1a1a;
+      color: var(--cream);
+    }
+    .invoice-table td.amount {
+      color: var(--gold);
+      text-align: right;
+    }
+    .invoice-table td.duration {
+      color: var(--muted);
+    }
+
+    .invoice-total-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+      gap: 0;
+    }
+    .invoice-total-box {
+      border: 1px solid var(--gold-dim);
+      padding: 14px 20px;
+      min-width: 200px;
+    }
+    .invoice-total-label {
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .invoice-total-amount {
+      font-family: 'Courier New', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .modal-footer {
+      padding: 20px 28px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--surface2);
+      border: 1px solid var(--gold-dim);
+      border-left: 3px solid var(--gold);
+      color: var(--cream);
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 14px 20px;
+      z-index: 999;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      max-width: 300px;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 60px;
+      padding: 24px 0;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    footer a {
+      color: var(--gold-dim);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    footer a:hover { color: var(--gold); }
+
+    /* ── PRINT STYLES ── */
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print { display: none !important; }
+      .modal-overlay {
+        position: static;
+        opacity: 1;
+        pointer-events: all;
+        background: none;
+        padding: 0;
+        display: block;
+      }
+      .modal {
+        transform: none;
+        max-height: none;
+        border: none;
+        background: #fff;
+      }
+      .modal-header, .modal-footer { display: none; }
+      .invoice-from strong { color: #000; }
+      .invoice-from span { color: #666; }
+      .invoice-meta { color: #666; }
+      .invoice-meta strong { color: #333; }
+      .invoice-rule { background: #333; }
+      .invoice-table th { color: #666; border-bottom-color: #ccc; }
+      .invoice-table td { color: #000; border-bottom-color: #eee; }
+      .invoice-table td.amount { color: #333; }
+      .invoice-table td.duration { color: #666; }
+      .invoice-total-label { color: #666; }
+      .invoice-total-amount { color: #000; }
+      .invoice-total-box { border-color: #333; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="header-rule"></div>
+    <div class="header-top">
+      <div class="logo">Day<span>Rate</span></div>
+      <div class="tagline">Freelance Timer &amp; Invoice Engine</div>
+    </div>
+    <div class="header-sub-rule"></div>
+  </header>
+
+  <!-- ── RATE SETUP ── -->
+  <section class="section" aria-label="Rate Configuration">
+    <div class="section-label">Rate Configuration</div>
+    <div class="rate-grid">
+      <div class="field-wrap">
+        <label class="field-label" for="rateInput">Your Rate</label>
+        <input type="number" id="rateInput" placeholder="0.00" min="0" step="0.01" aria-label="Rate amount">
+      </div>
+      <div class="field-wrap">
+        <label class="field-label" for="hoursPerDay">Hours / Day</label>
+        <input type="number" id="hoursPerDay" value="8" min="1" max="24" step="0.5" aria-label="Working hours per day">
+      </div>
+      <div class="field-wrap rate-toggle-wrap" role="group" aria-label="Rate type">
+        <button class="toggle-btn active" id="toggleHourly" aria-pressed="true">Hourly</button>
+        <button class="toggle-btn" id="toggleDaily" aria-pressed="false">Daily</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="field-wrap">
+        <label class="field-label" for="currencySelect">Currency</label>
+        <select class="currency-select" id="currencySelect" aria-label="Currency">
+          <option value="$">$ USD</option>
+          <option value="€">€ EUR</option>
+          <option value="£">£ GBP</option>
+          <option value="kr">kr DKK</option>
+          <option value="kr">kr SEK</option>
+          <option value="CHF">CHF</option>
+          <option value="CA$">CA$</option>
+          <option value="A$">A$</option>
+          <option value="¥">¥ JPY</option>
+        </select>
+      </div>
+      <div class="field-wrap">
+        <label class="field-label" for="targetInput">Daily Earnings Target</label>
+        <input type="number" id="targetInput" placeholder="0.00" min="0" step="0.01" aria-label="Daily earnings target">
+      </div>
+      <div class="field-wrap">
+        <label class="field-label" for="freelancerName">Your Name / Co.</label>
+        <input type="text" id="freelancerName" placeholder="Freelancer Name" maxlength="60" aria-label="Freelancer name">
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIMER PANEL ── -->
+  <section class="section" aria-label="Timer">
+    <div class="section-label">Live Timer</div>
+    <div class="timer-panel">
+      <div class="timer-row">
+        <div>
+          <div class="elapsed-label">Elapsed Time</div>
+          <div class="elapsed-time" id="elapsedDisplay" aria-live="polite" aria-atomic="true">00:00:00</div>
+        </div>
+        <div class="earnings-col">
+          <div class="earnings-label">Earnings</div>
+          <div class="earnings-amount" id="earningsDisplay" aria-live="polite">$0.00</div>
+        </div>
+      </div>
+
+      <div class="timer-controls no-print">
+        <button class="btn btn-primary" id="startStopBtn" aria-label="Start timer">START</button>
+        <button class="btn btn-secondary" id="lapBtn" aria-label="Save current session as task">LOG SESSION</button>
+        <button class="btn btn-danger" id="resetBtn" aria-label="Reset timer">RESET</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-section" id="progressSection" style="display:none">
+        <div class="progress-meta">
+          <span class="progress-label">Daily Target Progress</span>
+          <span class="progress-value" id="progressPct">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TASK LOG ── -->
+  <section class="section" aria-label="Task Log">
+    <div class="section-label">Task &amp; Client Log</div>
+
+    <div class="task-form" role="form" aria-label="Add task">
+      <div class="task-form-grid">
+        <div class="task-form-inner">
+          <div class="field-wrap">
+            <label class="field-label" for="taskName">Task Description</label>
+            <input type="text" id="taskName" placeholder="Design system audit…" maxlength="80" aria-label="Task description">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="clientName">Client</label>
+            <input type="text" id="clientName" placeholder="Acme Corp" maxlength="60" aria-label="Client name">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="taskHours">Hours</label>
+            <input type="number" id="taskHours" placeholder="0.0" min="0" step="0.25" aria-label="Hours worked">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="taskDate">Date</label>
+            <input type="text" id="taskDate" placeholder="Today" maxlength="20" aria-label="Date">
+          </div>
+        </div>
+        <button class="add-btn" id="addTaskBtn" aria-label="Add task entry">+</button>
+      </div>
+    </div>
+
+    <div class="task-list" id="taskList" role="list"></div>
+
+    <div class="totals-bar" id="totalsBar" style="display:none">
+      <div class="total-cell">
+        <div class="total-cell-label">Total Hours</div>
+        <div class="total-cell-value" id="totalHours">0.00</div>
+      </div>
+      <div class="total-cell">
+        <div class="total-cell-label">Total Tasks</div>
+        <div class="total-cell-value" id="totalTasks">0</div>
+      </div>
+      <div class="total-cell">
+        <div class="total-cell-label">Total Earned</div>
+        <div class="total-cell-value" id="totalEarned">$0.00</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EXPORT ── -->
+  <section class="section no-print" aria-label="Export">
+    <div class="section-label">Export &amp; Invoice</div>
+    <div class="export-section">
+      <button class="btn btn-secondary" id="previewInvoiceBtn" aria-label="Preview invoice">PREVIEW INVOICE</button>
+      <button class="btn btn-secondary" id="copyClipboardBtn" aria-label="Copy summary to clipboard">COPY SUMMARY</button>
+      <button class="btn btn-danger" id="clearAllBtn" aria-label="Clear all data">CLEAR ALL</button>
+    </div>
+  </section>
+
+</div><!-- /.app-wrapper -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>Built by <a href="https://builtbycrew.online/" target="_blank" rel="noopener">BuiltByCrew</a> — a new app every day</span>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/BuiltByCrew/dayrate" target="_blank" rel="noopener" aria-label="View source on GitHub">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle">
+      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+    </svg>
+  </a>
+  &nbsp;·&nbsp;
+  <a href="https://buymeacoffee.com/builtbycrew" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+</footer>
+
+<!-- ── INVOICE MODAL ── -->
+<div class="modal-overlay" id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Invoice Summary</span>
+      <button class="modal-close" id="modalClose" aria-label="Close invoice modal">✕</button>
+    </div>
+    <div class="invoice-preview" id="invoiceContent">
+      <!-- filled by JS -->
+    </div>
+    <div class="modal-footer no-print">
+      <button class="btn btn-primary" id="printBtn" aria-label="Print invoice">PRINT</button>
+      <button class="btn btn-secondary" id="copyInvoiceBtn" aria-label="Copy invoice text">COPY TEXT</button>
+      <button class="btn btn-secondary" id="closeModalBtn" aria-label="Close">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── STORAGE ── */
+  const STORAGE_KEY = 'appfactory_dayrate_state';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // quota exceeded — silently continue
+    }
+  }
+
+  /* ── STATE ── */
+  const defaultState = {
+    rate: '',
+    rateType: 'hourly', // 'hourly' | 'daily'
+    hoursPerDay: 8,
+    currency: '$',
+    target: '',
+    name: '',
+    elapsedSeconds: 0,
+    running: false,
+    startTimestamp: null,
+    tasks: [],
+  };
+
+  const saved = loadState();
+  const state = Object.assign({}, defaultState, saved || {});
+  // Don't restore running state — always paused on load
+  state.running = false;
+  state.startTimestamp = null;
+
+  /* ── DOM REFS ── */
+  const rateInput        = document.getElementById('rateInput');
+  const hoursPerDayInput = document.getElementById('hoursPerDay');
+  const toggleHourly     = document.getElementById('toggleHourly');
+  const toggleDaily      = document.getElementById('toggleDaily');
+  const currencySelect   = document.getElementById('currencySelect');
+  const targetInput      = document.getElementById('targetInput');
+  const freelancerName   = document.getElementById('freelancerName');
+  const elapsedDisplay   = document.getElementById('elapsedDisplay');
+  const earningsDisplay  = document.getElementById('earningsDisplay');
+  const startStopBtn     = document.getElementById('startStopBtn');
+  const lapBtn           = document.getElementById('lapBtn');
+  const resetBtn         = document.getElementById('resetBtn');
+  const progressSection  = document.getElementById('progressSection');
+  const progressFill     = document.getElementById('progressFill');
+  const progressPct      = document.getElementById('progressPct');
+  const progressTrack    = document.getElementById('progressTrack');
+  const taskNameInput    = document.getElementById('taskName');
+  const clientNameInput  = document.getElementById('clientName');
+  const taskHoursInput   = document.getElementById('taskHours');
+  const taskDateInput    = document.getElementById('taskDate');
+  const addTaskBtn       = document.getElementById('addTaskBtn');
+  const taskList         = document.getElementById('taskList');
+  const totalsBar        = document.getElementById('totalsBar');
+  const totalHoursEl     = document.getElementById('totalHours');
+  const totalTasksEl     = document.getElementById('totalTasks');
+  const totalEarnedEl    = document.getElementById('totalEarned');
+  const previewInvoiceBtn = document.getElementById('previewInvoiceBtn');
+  const copyClipboardBtn = document.getElementById('copyClipboardBtn');
+  const clearAllBtn      = document.getElementById('clearAllBtn');
+  const invoiceModal     = document.getElementById('invoiceModal');
+  const invoiceContent   = document.getElementById('invoiceContent');
+  const modalClose       = document.getElementById('modalClose');
+  const closeModalBtn    = document.getElementById('closeModalBtn');
+  const printBtn         = document.getElementById('printBtn');
+  const copyInvoiceBtn   = document.getElementById('copyInvoiceBtn');
+  const toastEl          = document.getElementById('toast');
+
+  /* ── TIMER LOOP ── */
+  let rafId = null;
+  let prevDisplaySec = -1;
+
+  function getHourlyRate() {
+    const raw = parseFloat(state.rate) || 0;
+    if (state.rateType === 'daily') {
+      const hpd = Math.max(parseFloat(state.hoursPerDay) || 8, 0.01);
+      return raw / hpd;
+    }
+    return raw;
+  }
+
+  function calcEarnings(seconds) {
+    return (seconds / 3600) * getHourlyRate();
+  }
+
+  function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+  }
+
+  function formatMoney(amount, currency) {
+    const sym = currency || state.currency;
+    const abs = Math.abs(amount);
+    const formatted = abs >= 10000
+      ? abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : abs.toFixed(2);
+    return sym + formatted;
+  }
+
+  function tick(timestamp) {
+    if (!state.running) return;
+
+    // Calculate current total elapsed
+    const liveSec = state.startTimestamp
+      ? state.elapsedSeconds + Math.floor((timestamp - state.startTimestamp) / 1000)
+      : state.elapsedSeconds;
+
+    if (liveSec !== prevDisplaySec) {
+      prevDisplaySec = liveSec;
+      elapsedDisplay.textContent = formatTime(liveSec);
+
+      const earnings = calcEarnings(liveSec) + getTotalTaskEarnings();
+      const formatted = formatMoney(earnings);
+      if (earningsDisplay.textContent !== formatted) {
+        earningsDisplay.textContent = formatted;
+        earningsDisplay.classList.remove('updated');
+        void earningsDisplay.offsetWidth;
+        earningsDisplay.classList.add('updated');
+      }
+
+      updateProgress(earnings);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startTimer() {
+    if (state.running) return;
+    state.running = true;
+    state.startTimestamp = performance.now();
+    startStopBtn.textContent = 'PAUSE';
+    startStopBtn.classList.add('running');
+    startStopBtn.setAttribute('aria-label', 'Pause timer');
+    elapsedDisplay.classList.add('ticking');
+    rafId = requestAnimationFrame(tick);
+    saveState();
+  }
+
+  function pauseTimer() {
+    if (!state.running) return;
+    const elapsed = state.startTimestamp
+      ? Math.floor((performance.now() - state.startTimestamp) / 1000)
+      : 0;
+    state.elapsedSeconds += elapsed;
+    state.running = false;
+    state.startTimestamp = null;
+    cancelAnimationFrame(rafId);
+    startStopBtn.textContent = 'START';
+    startStopBtn.classList.remove('running');
+    startStopBtn.setAttribute('aria-label', 'Start timer');
+    elapsedDisplay.classList.remove('ticking');
+    elapsedDisplay.textContent = formatTime(state.elapsedSeconds);
+    updateEarningsStatic();
+    saveState();
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    state.elapsedSeconds = 0;
+    prevDisplaySec = -1;
+    elapsedDisplay.textContent = '00:00:00';
+    updateEarningsStatic();
+    saveState();
+  }
+
+  function updateEarningsStatic() {
+    const earnings = calcEarnings(state.elapsedSeconds) + getTotalTaskEarnings();
+    earningsDisplay.textContent = formatMoney(earnings);
+    updateProgress(earnings);
+  }
+
+  function updateProgress(currentEarnings) {
+    const target = parseFloat(state.target) || 0;
+    if (target <= 0) {
+      progressSection.style.display = 'none';
+      return;
+    }
+    progressSection.style.display = 'block';
+    const pct = Math.min((currentEarnings / target) * 100, 200);
+    const displayPct = Math.min(pct, 100);
+    progressFill.style.width = displayPct + '%';
+    progressPct.textContent = Math.round(pct) + '%';
+    progressTrack.setAttribute('aria-valuenow', Math.round(displayPct));
+    progressFill.classList.toggle('over', pct >= 100);
+  }
+
+  /* ── TASKS ── */
+  function getTotalTaskEarnings() {
+    return state.tasks.reduce((sum, t) => sum + (t.earned || 0), 0);
+  }
+
+  function renderTasks() {
+    // Clear
+    while (taskList.firstChild) taskList.removeChild(taskList.firstChild);
+
+    if (state.tasks.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-tasks';
+      const p = document.createElement('p');
+      p.textContent = 'No tasks logged yet — add a session or click Log Session';
+      empty.appendChild(p);
+      taskList.appendChild(empty);
+      totalsBar.style.display = 'none';
+      return;
+    }
+
+    totalsBar.style.display = 'grid';
+
+    let totalHours = 0;
+    let totalEarned = 0;
+
+    state.tasks.forEach((task, i) => {
+      const item = document.createElement('div');
+      item.className = 'task-item';
+      item.setAttribute('role', 'listitem');
+
+      const info = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'task-name';
+      name.textContent = task.name || 'Untitled Task';
+      info.appendChild(name);
+      if (task.client) {
+        const client = document.createElement('div');
+        client.className = 'task-client';
+        client.textContent = task.client + (task.date ? ' · ' + task.date : '');
+        info.appendChild(client);
+      } else if (task.date) {
+        const dateEl = document.createElement('div');
+        dateEl.className = 'task-client';
+        dateEl.textContent = task.date;
+        info.appendChild(dateEl);
+      }
+
+      const amountCol = document.createElement('div');
+      const earned = document.createElement('div');
+      earned.className = 'task-earned';
+      earned.textContent = formatMoney(task.earned || 0);
+      amountCol.appendChild(earned);
+      const dur = document.createElement('div');
+      dur.className = 'task-duration';
+      dur.textContent = (task.hours || 0).toFixed(2) + ' hrs';
+      amountCol.appendChild(dur);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'task-delete';
+      delBtn.setAttribute('aria-label', 'Delete task ' + (task.name || i + 1));
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => deleteTask(i));
+
+      item.appendChild(info);
+      item.appendChild(amountCol);
+      item.appendChild(delBtn);
+      taskList.appendChild(item);
+
+      totalHours += task.hours || 0;
+      totalEarned += task.earned || 0;
+    });
+
+    totalHoursEl.textContent = totalHours.toFixed(2);
+    totalTasksEl.textContent = state.tasks.length;
+    totalEarnedEl.textContent = formatMoney(totalEarned);
+
+    updateEarningsStatic();
+  }
+
+  function deleteTask(index) {
+    state.tasks.splice(index, 1);
+    saveState();
+    renderTasks();
+  }
+
+  function addTask(name, client, hours, date, fromTimer = false) {
+    if (!name && !fromTimer) {
+      shakeEl(taskNameInput);
+      showToast('Please enter a task description.');
+      return;
+    }
+    const h = parseFloat(hours) || 0;
+    if (h <= 0 && !fromTimer) {
+      shakeEl(taskHoursInput);
+      showToast('Please enter hours > 0.');
+      return;
+    }
+    const taskHours = fromTimer ? state.elapsedSeconds / 3600 : h;
+    const earned = taskHours * getHourlyRate();
+
+    state.tasks.push({
+      name: name || 'Timer Session',
+      client: client || '',
+      hours: taskHours,
+      earned,
+      date: date || getTodayString(),
+    });
+    saveState();
+    renderTasks();
+  }
+
+  function getTodayString() {
+    const d = new Date();
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  /* ── INVOICE ── */
+  function buildInvoiceHTML() {
+    const name = state.name || 'Freelancer';
+    const dateStr = getTodayString();
+    const invoiceNum = 'INV-' + Date.now().toString().slice(-6);
+    const sym = state.currency;
+
+    let tableRows = '';
+    state.tasks.forEach(t => {
+      const rate = formatMoney(getHourlyRate()) + '/hr';
+      tableRows += `
+        <tr>
+          <td>${sanitizeText(t.name || 'Untitled')}</td>
+          <td>${sanitizeText(t.client || '—')}</td>
+          <td>${sanitizeText(t.date || '—')}</td>
+          <td class="duration">${(t.hours || 0).toFixed(2)} hrs</td>
+          <td>${sanitizeText(rate)}</td>
+          <td class="amount">${formatMoney(t.earned || 0)}</td>
+        </tr>
+      `;
+    });
+
+    if (state.tasks.length === 0) {
+      tableRows = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">No tasks logged</td></tr>';
+    }
+
+    const totalEarned = state.tasks.reduce((s, t) => s + (t.earned || 0), 0);
+    const timerEarnings = calcEarnings(state.elapsedSeconds);
+    const grandTotal = totalEarned + timerEarnings;
+
+    const rateLabel = state.rateType === 'daily'
+      ? formatMoney(parseFloat(state.rate) || 0) + '/day'
+      : formatMoney(parseFloat(state.rate) || 0) + '/hr';
+
+    return `
+      <div class="invoice-header-row">
+        <div class="invoice-from">
+          <strong>${sanitizeText(name)}</strong>
+          <span>Invoice issued: ${dateStr}</span>
+          <span>Rate: ${sanitizeText(rateLabel)}</span>
+        </div>
+        <div class="invoice-meta">
+          <strong>${sanitizeText(invoiceNum)}</strong>
+          <span>${dateStr}</span>
+        </div>
+      </div>
+      <div class="invoice-rule"></div>
+      <table class="invoice-table" aria-label="Invoice line items">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Duration</th>
+            <th>Rate</th>
+            <th style="text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+          ${timerEarnings > 0 ? `<tr style="opacity:0.6"><td><em>Current Session</em></td><td>—</td><td>${dateStr}</td><td class="duration">${(state.elapsedSeconds / 3600).toFixed(2)} hrs</td><td>${formatMoney(getHourlyRate())}/hr</td><td class="amount">${formatMoney(timerEarnings)}</td></tr>` : ''}
+        </tbody>
+      </table>
+      <div class="invoice-total-row">
+        <div class="invoice-total-box">
+          <div class="invoice-total-label">Total Due</div>
+          <div class="invoice-total-amount">${formatMoney(grandTotal)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildInvoiceText() {
+    const name = state.name || 'Freelancer';
+    const dateStr = getTodayString();
+    const lines = [
+      'INVOICE — ' + name,
+      'Date: ' + dateStr,
+      '────────────────────────────────',
+    ];
+    state.tasks.forEach(t => {
+      lines.push(
+        (t.name || 'Untitled').padEnd(28) +
+        (t.client ? t.client.padEnd(18) : ''.padEnd(18)) +
+        (t.hours || 0).toFixed(2).padStart(6) + ' hrs  ' +
+        formatMoney(t.earned || 0).padStart(10)
+      );
+    });
+    if (state.elapsedSeconds > 0) {
+      const timerEarned = calcEarnings(state.elapsedSeconds);
+      lines.push(
+        'Current Session'.padEnd(28) +
+        ''.padEnd(18) +
+        (state.elapsedSeconds / 3600).toFixed(2).padStart(6) + ' hrs  ' +
+        formatMoney(timerEarned).padStart(10)
+      );
+    }
+    const total = state.tasks.reduce((s, t) => s + (t.earned || 0), 0)
+                + calcEarnings(state.elapsedSeconds);
+    lines.push('────────────────────────────────');
+    lines.push('TOTAL DUE: ' + formatMoney(total));
+    return lines.join('\n');
+  }
+
+  /* ── UTILS ── */
+  function sanitizeText(str) {
+    const d = document.createElement('div');
+    d.textContent = String(str);
+    return d.innerHTML;
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  function shakeEl(el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'shake 0.4s ease';
+    setTimeout(() => { el.style.animation = ''; }, 400);
+  }
+
+  function addRipple(btn, e) {
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple-el';
+    ripple.style.left = (e.clientX - rect.left) + 'px';
+    ripple.style.top  = (e.clientY - rect.top) + 'px';
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+  }
+
+  /* ── INIT FORM VALUES ── */
+  function initForm() {
+    if (state.rate)         rateInput.value        = state.rate;
+    if (state.hoursPerDay)  hoursPerDayInput.value  = state.hoursPerDay;
+    if (state.currency)     currencySelect.value    = state.currency;
+    if (state.target)       targetInput.value       = state.target;
+    if (state.name)         freelancerName.value    = state.name;
+    if (state.rateType === 'daily') {
+      toggleHourly.classList.remove('active');
+      toggleHourly.setAttribute('aria-pressed', 'false');
+      toggleDaily.classList.add('active');
+      toggleDaily.setAttribute('aria-pressed', 'true');
+    }
+    elapsedDisplay.textContent = formatTime(state.elapsedSeconds);
+    taskDateInput.value = getTodayString();
+    renderTasks();
+  }
+
+  /* ── EVENT HANDLERS ── */
+
+  // Rate type toggle
+  toggleHourly.addEventListener('click', () => {
+    state.rateType = 'hourly';
+    toggleHourly.classList.add('active');
+    toggleHourly.setAttribute('aria-pressed', 'true');
+    toggleDaily.classList.remove('active');
+    toggleDaily.setAttribute('aria-pressed', 'false');
+    saveState();
+    updateEarningsStatic();
+    renderTasks();
+  });
+
+  toggleDaily.addEventListener('click', () => {
+    state.rateType = 'daily';
+    toggleDaily.classList.add('active');
+    toggleDaily.setAttribute('aria-pressed', 'true');
+    toggleHourly.classList.remove('active');
+    toggleHourly.setAttribute('aria-pressed', 'false');
+    saveState();
+    updateEarningsStatic();
+    renderTasks();
+  });
+
+  // Rate / hours
+  rateInput.addEventListener('input', () => {
+    state.rate = rateInput.value;
+    saveState();
+    updateEarningsStatic();
+    renderTasks();
+  });
+
+  hoursPerDayInput.addEventListener('input', () => {
+    const v = parseFloat(hoursPerDayInput.value);
+    state.hoursPerDay = (v > 0 && v <= 24) ? v : 8;
+    saveState();
+    updateEarningsStatic();
+    renderTasks();
+  });
+
+  currencySelect.addEventListener('change', () => {
+    state.currency = currencySelect.value;
+    saveState();
+    updateEarningsStatic();
+    renderTasks();
+  });
+
+  targetInput.addEventListener('input', () => {
+    state.target = targetInput.value;
+    saveState();
+    updateEarningsStatic();
+  });
+
+  freelancerName.addEventListener('input', () => {
+    state.name = freelancerName.value;
+    saveState();
+  });
+
+  // Timer controls
+  startStopBtn.addEventListener('click', (e) => {
+    addRipple(startStopBtn, e);
+    if (state.running) {
+      pauseTimer();
+    } else {
+      if (!getHourlyRate()) {
+        showToast('Set your rate before starting the timer.');
+        shakeEl(rateInput);
+        return;
+      }
+      startTimer();
+    }
+  });
+
+  lapBtn.addEventListener('click', (e) => {
+    addRipple(lapBtn, e);
+    if (state.elapsedSeconds <= 0) {
+      showToast('No time elapsed to log.');
+      return;
+    }
+    const wasRunning = state.running;
+    if (wasRunning) pauseTimer();
+    const name = taskNameInput.value.trim() || 'Timer Session';
+    const client = clientNameInput.value.trim();
+    const date = taskDateInput.value.trim() || getTodayString();
+    addTask(name, client, null, date, true);
+    resetTimer();
+    showToast('Session logged: ' + formatTime(state.elapsedSeconds));
+  });
+
+  resetBtn.addEventListener('click', (e) => {
+    addRipple(resetBtn, e);
+    resetTimer();
+  });
+
+  // Add task manually
+  addTaskBtn.addEventListener('click', (e) => {
+    addRipple(addTaskBtn, e);
+    if (!getHourlyRate()) {
+      showToast('Set your rate first.');
+      shakeEl(rateInput);
+      return;
+    }
+    const name   = taskNameInput.value.trim();
+    const client = clientNameInput.value.trim();
+    const hours  = taskHoursInput.value;
+    const date   = taskDateInput.value.trim() || getTodayString();
+    addTask(name, client, hours, date, false);
+    if (name && (parseFloat(hours) > 0)) {
+      taskNameInput.value  = '';
+      taskHoursInput.value = '';
+      showToast('Task added.');
+    }
+  });
+
+  // Enter key on task inputs
+  [taskNameInput, clientNameInput, taskHoursInput, taskDateInput].forEach(el => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTaskBtn.click();
+    });
+  });
+
+  // Invoice preview
+  previewInvoiceBtn.addEventListener('click', (e) => {
+    addRipple(previewInvoiceBtn, e);
+    invoiceContent.innerHTML = buildInvoiceHTML();
+    invoiceModal.classList.add('visible');
+    modalClose.focus();
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  closeModalBtn.addEventListener('click', closeModal);
+  invoiceModal.addEventListener('click', (e) => {
+    if (e.target === invoiceModal) closeModal();
+  });
+
+  function closeModal() {
+    invoiceModal.classList.remove('visible');
+    previewInvoiceBtn.focus();
+  }
+
+  // Keyboard: escape closes modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && invoiceModal.classList.contains('visible')) closeModal();
+  });
+
+  // Print
+  printBtn.addEventListener('click', () => {
+    window.print();
+  });
+
+  // Copy invoice text
+  copyInvoiceBtn.addEventListener('click', () => {
+    const text = buildInvoiceText();
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Invoice copied to clipboard.');
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Invoice copied to clipboard.');
+    });
+  });
+
+  // Copy summary
+  copyClipboardBtn.addEventListener('click', (e) => {
+    addRipple(copyClipboardBtn, e);
+    const text = buildInvoiceText();
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Summary copied to clipboard.');
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Summary copied to clipboard.');
+    });
+  });
+
+  // Clear all
+  clearAllBtn.addEventListener('click', (e) => {
+    addRipple(clearAllBtn, e);
+    if (!confirm('Clear all tasks and reset the timer? This cannot be undone.')) return;
+    pauseTimer();
+    state.tasks = [];
+    state.elapsedSeconds = 0;
+    prevDisplaySec = -1;
+    elapsedDisplay.textContent = '00:00:00';
+    saveState();
+    renderTasks();
+    updateEarningsStatic();
+    showToast('All data cleared.');
+  });
+
+  /* ── BOOT ── */
+  initForm();
+  updateEarningsStatic();
+
+})();
+</script>
+</body>
+</html>
